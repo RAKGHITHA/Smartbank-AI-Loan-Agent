@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartBank - Forgot Password</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #1e3a5f, #2d6a9f);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.box {
+    background: white;
+    border-radius: 16px;
+    padding: 36px 32px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+}
+
+.logo {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.logo h1 { font-size: 24px; color: #1e3a5f; }
+.logo p { font-size: 13px; color: #888; margin-top: 4px; }
+
+.step-indicator {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ddd;
+}
+
+.dot.active { background: #1e3a5f; }
+.dot.done { background: #16a34a; }
+
+h2 {
+    font-size: 18px;
+    color: #1e3a5f;
+    margin-bottom: 6px;
+}
+
+.sub {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 20px;
+}
+
+.field { margin-bottom: 16px; }
+
+.field label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+}
+
+.field input {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1.5px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+}
+
+.field input:focus { border-color: #1e3a5f; }
+
+.btn {
+    width: 100%;
+    padding: 13px;
+    background: #1e3a5f;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 6px;
+}
+
+.btn:hover { background: #2a5080; }
+
+.msg-box {
+    padding: 10px 13px;
+    border-radius: 7px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    display: none;
+}
+
+.msg-box.error {
+    background: #fff5f5;
+    border: 1px solid #fca5a5;
+    color: #dc2626;
+    display: block;
+}
+
+.msg-box.success {
+    background: #f0fff4;
+    border: 1px solid #86efac;
+    color: #16a34a;
+    display: block;
+}
+
+.links {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 13px;
+    color: #888;
+}
+
+.links a {
+    color: #1e3a5f;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.section { display: none; }
+.section.show { display: block; }
+</style>
+</head>
+<body>
+
+<div class="box">
+
+    <div class="logo">
+        <h1>SmartBank</h1>
+        <p>Password Recovery</p>
+    </div>
+
+    <div class="step-indicator">
+        <div class="dot active" id="dot1"></div>
+        <div class="dot" id="dot2"></div>
+        <div class="dot" id="dot3"></div>
+    </div>
+
+    <!-- STEP 1: Enter Email -->
+    <div class="section show" id="step1">
+        <h2>Forgot Password?</h2>
+        <p class="sub">Enter your registered email. We will send you an OTP.</p>
+
+        <div class="msg-box" id="msg1"></div>
+
+        <div class="field">
+            <label>Email Address</label>
+            <input type="email" id="emailInput" placeholder="your@email.com">
+        </div>
+
+        <button class="btn" onclick="sendOtp()">Send OTP</button>
+
+        <div class="links">
+            Remembered? <a href="/login">Login here</a>
+        </div>
+    </div>
+
+    <!-- STEP 2: Enter OTP -->
+    <div class="section" id="step2">
+        <h2>Enter OTP</h2>
+        <p class="sub">We sent a 6 digit OTP to your email. Enter it below.</p>
+
+        <div class="msg-box" id="msg2"></div>
+
+        <div class="field">
+            <label>OTP Code</label>
+            <input type="text" id="otpInput" placeholder="e.g. 847293" maxlength="6">
+        </div>
+
+        <button class="btn" onclick="verifyOtp()">Verify OTP</button>
+
+        <div class="links" style="margin-top:12px">
+            <a href="#" onclick="sendOtp()">Resend OTP</a>
+        </div>
+    </div>
+
+    <!-- STEP 3: New Password -->
+    <div class="section" id="step3">
+        <h2>Set New Password</h2>
+        <p class="sub">Enter your new password below.</p>
+
+        <div class="msg-box" id="msg3"></div>
+
+        <div class="field">
+            <label>New Password</label>
+            <input type="password" id="newPass" placeholder="Minimum 6 characters">
+        </div>
+
+        <div class="field">
+            <label>Confirm Password</label>
+            <input type="password" id="confirmPass" placeholder="Repeat new password">
+        </div>
+
+        <button class="btn" onclick="resetPass()">Update Password</button>
+    </div>
+
+</div>
+
+<script>
+
+var userEmail = "";
+
+async function sendOtp() {
+    var email = document.getElementById("emailInput").value.trim();
+    var msg = document.getElementById("msg1");
+
+    if (!email) {
+        msg.textContent = "Please enter your email";
+        msg.className = "msg-box error";
+        return;
+    }
+
+    msg.textContent = "Sending OTP...";
+    msg.className = "msg-box success";
+
+    var res = await fetch("/api/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email })
+    });
+
+    var data = await res.json();
+
+    if (data.ok) {
+        userEmail = email;
+        msg.textContent = data.msg;
+        msg.className = "msg-box success";
+
+        // move to step 2
+        setTimeout(function() {
+            document.getElementById("step1").classList.remove("show");
+            document.getElementById("step2").classList.add("show");
+            document.getElementById("dot1").classList.remove("active");
+            document.getElementById("dot1").classList.add("done");
+            document.getElementById("dot2").classList.add("active");
+        }, 1500);
+
+    } else {
+        msg.textContent = data.msg;
+        msg.className = "msg-box error";
+    }
+}
+
+async function verifyOtp() {
+    var otp = document.getElementById("otpInput").value.trim();
+    var msg = document.getElementById("msg2");
+
+    if (!otp || otp.length !== 6) {
+        msg.textContent = "Please enter the 6 digit OTP";
+        msg.className = "msg-box error";
+        return;
+    }
+
+    var res = await fetch("/api/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: userEmail, otp: otp })
+    });
+
+    var data = await res.json();
+
+    if (data.ok) {
+        msg.textContent = data.msg;
+        msg.className = "msg-box success";
+
+        // move to step 3
+        setTimeout(function() {
+            document.getElementById("step2").classList.remove("show");
+            document.getElementById("step3").classList.add("show");
+            document.getElementById("dot2").classList.remove("active");
+            document.getElementById("dot2").classList.add("done");
+            document.getElementById("dot3").classList.add("active");
+        }, 1000);
+
+    } else {
+        msg.textContent = data.msg;
+        msg.className = "msg-box error";
+    }
+}
+
+async function resetPass() {
+    var pass = document.getElementById("newPass").value.trim();
+    var confirm = document.getElementById("confirmPass").value.trim();
+    var msg = document.getElementById("msg3");
+
+    if (!pass || !confirm) {
+        msg.textContent = "Please fill both fields";
+        msg.className = "msg-box error";
+        return;
+    }
+
+    if (pass !== confirm) {
+        msg.textContent = "Passwords do not match";
+        msg.className = "msg-box error";
+        return;
+    }
+
+    if (pass.length < 6) {
+        msg.textContent = "Password must be at least 6 characters";
+        msg.className = "msg-box error";
+        return;
+    }
+
+    var res = await fetch("/api/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: pass })
+    });
+
+    var data = await res.json();
+
+    if (data.ok) {
+        msg.textContent = data.msg + " Redirecting to login...";
+        msg.className = "msg-box success";
+        document.getElementById("dot3").classList.remove("active");
+        document.getElementById("dot3").classList.add("done");
+
+        setTimeout(function() {
+            window.location.href = "/login";
+        }, 2000);
+    } else {
+        msg.textContent = data.msg;
+        msg.className = "msg-box error";
+    }
+}
+
+</script>
+</body>
+</html>

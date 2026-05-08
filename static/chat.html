@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartBank - Loan Chat</title>
+<style>
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: Arial, sans-serif; background: #f0f2f5; }
+
+.header {
+    background: #1e3a5f;
+    color: white;
+    padding: 15px 20px;
+}
+.header h1 { font-size: 20px; }
+.header p { font-size: 13px; opacity: 0.8; margin-top: 3px; }
+
+.main {
+    max-width: 680px;
+    margin: 20px auto;
+    padding: 0 15px;
+}
+
+.card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    border: 1px solid #ddd;
+}
+.card h2 { font-size: 18px; color: #1e3a5f; margin-bottom: 5px; }
+.card p.desc { font-size: 13px; color: #888; margin-bottom: 15px; }
+
+.chat-box {
+    height: 360px;
+    overflow-y: auto;
+    background: #f8f9fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.msg {
+    max-width: 82%;
+    padding: 10px 13px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-line;
+}
+.bot-msg {
+    background: white;
+    color: #222;
+    align-self: flex-start;
+    border: 1px solid #e5e7eb;
+    border-bottom-left-radius: 3px;
+}
+.user-msg {
+    background: #1e3a5f;
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 3px;
+}
+
+.typing-row {
+    display: none;
+    gap: 5px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.typing-row.show { display: flex; }
+.typing-row span {
+    width: 8px;
+    height: 8px;
+    background: #aaa;
+    border-radius: 50%;
+    animation: bounce 1s infinite;
+}
+.typing-row span:nth-child(2) { animation-delay: 0.2s; }
+.typing-row span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+.prog-wrap { margin-bottom: 10px; }
+.prog-lbl { font-size: 12px; color: #888; margin-bottom: 4px; }
+.prog-track {
+    background: #e5e7eb;
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+}
+.prog-fill {
+    background: #1e3a5f;
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.4s;
+    width: 0%;
+}
+
+.input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.msg-input {
+    flex: 1;
+    padding: 9px 13px;
+    border: 1.5px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+}
+.msg-input:focus { border-color: #1e3a5f; }
+.send-btn {
+    background: #1e3a5f;
+    color: white;
+    border: none;
+    padding: 9px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.send-btn:hover { background: #2a5080; }
+
+.result-box { margin-top: 14px; }
+
+.restart-btn {
+    width: 100%;
+    padding: 12px;
+    background: #1e3a5f;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+    display: none;
+}
+.restart-btn:hover { background: #2a5080; }
+
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>SmartBank - AI Loan Agent</h1>
+    <p>Chat with our AI banker anytime</p>
+</div>
+
+<div class="main">
+    <div class="card">
+        <h2>Loan Application Chat</h2>
+        <p class="desc">Our AI agent will guide you step by step.</p>
+
+        <div class="chat-box" id="chatBox"></div>
+
+        <div class="typing-row" id="typingRow">
+            <span></span><span></span><span></span>
+        </div>
+
+        <div class="prog-wrap">
+            <div class="prog-lbl" id="progLbl">Starting...</div>
+            <div class="prog-track">
+                <div class="prog-fill" id="progFill"></div>
+            </div>
+        </div>
+
+        <div class="input-row">
+            <input
+                type="text"
+                class="msg-input"
+                id="msgInput"
+                placeholder="Type your answer here..."
+                onkeydown="if(event.key==='Enter') send()"
+            >
+            <button class="send-btn" onclick="send()">Send</button>
+        </div>
+
+        <div class="result-box" id="resultBox"></div>
+
+        <button
+            class="restart-btn"
+            id="restartBtn"
+            onclick="location.reload()"
+        >
+            Start New Application
+        </button>
+    </div>
+</div>
+
+<script>
+
+var sessionId = null;
+var totalSteps = 12;
+var done = false;
+
+window.onload = function() {
+    startChat();
+};
+
+async function startChat() {
+    showTyping();
+    var res = await fetch("/api/chat/start", { method: "POST" });
+    var data = await res.json();
+    sessionId = data.session_id;
+    totalSteps = data.total_steps;
+    hideTyping();
+    addBot(data.message);
+    setProgress(0);
+}
+
+async function send() {
+    var input = document.getElementById("msgInput");
+    var text = input.value.trim();
+    if (!text || done) return;
+
+    addUser(text);
+    input.value = "";
+    showTyping();
+
+    var res = await fetch("/api/chat/message", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: sessionId, message: text })
+    });
+
+    var data = await res.json();
+    hideTyping();
+
+    if (data.error) {
+        addBot(data.message);
+        return;
+    }
+
+    addBot(data.message);
+
+    if (data.processing && data.next_message) {
+        showTyping();
+        setTimeout(function() {
+            hideTyping();
+            addBot(data.next_message);
+            if (data.completed) finishChat(data);
+        }, 2000);
+        return;
+    }
+
+    if (data.completed) {
+        if (data.account_created) {
+            showAccountBox(data.account_number);
+        }
+        finishChat(data);
+        return;
+    }
+
+    if (data.step !== undefined) {
+        setProgress(data.step);
+    }
+}
+
+function finishChat(data) {
+    done = true;
+    document.getElementById("msgInput").placeholder = "Application completed";
+    document.getElementById("progLbl").textContent = "Application Processed";
+    document.getElementById("progFill").style.width = "100%";
+    document.getElementById("restartBtn").style.display = "block";
+
+    if (data.decision) {
+        showResultCard(data.decision);
+    }
+}
+
+function showResultCard(d) {
+    var box = document.getElementById("resultBox");
+
+    if (d.decision === "APPROVED") {
+        box.innerHTML = (
+            '<div style="background:#e6ffee;border:2px solid #00aa44;'
+            + 'border-radius:10px;padding:18px">'
+            + '<h3 style="color:#007700;margin-bottom:10px">Loan Approved!</h3>'
+            + '<p style="font-size:13px;color:#005500;margin-bottom:12px">' + d.officer_words + '</p>'
+            + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
+            + makeBox("Approved Amount", "Rs." + d.approved_amount)
+            + makeBox("Interest Rate", d.interest_rate + "% p.a.")
+            + makeBox("Monthly EMI", "Rs." + d.monthly_emi)
+            + makeBox("Loan Period", d.tenure_years + " years")
+            + '</div>'
+            + '</div>'
+        );
+    } else {
+        box.innerHTML = (
+            '<div style="background:#fff5f5;border:2px solid #ff4444;'
+            + 'border-radius:10px;padding:18px">'
+            + '<h3 style="color:#cc0000;margin-bottom:8px">Loan Not Approved</h3>'
+            + '<p style="font-size:13px;color:#991b1b;margin-bottom:12px">' + d.officer_words + '</p>'
+            + '<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:12px">'
+            + '<p style="font-size:12px;font-weight:bold;color:#92400e">What you can do:</p>'
+            + '<p style="font-size:13px;color:#78350f;margin-top:4px">' + d.suggestion + '</p>'
+            + '</div>'
+            + '</div>'
+        );
+    }
+
+    scrollDown();
+}
+
+function showAccountBox(accNum) {
+    var div = document.createElement("div");
+    div.style.cssText = (
+        "background:#d1fae5;border:2px solid #059669;"
+        + "border-radius:10px;padding:16px;margin-top:12px"
+    );
+    div.innerHTML = (
+        '<p style="font-size:13px;font-weight:bold;color:#065f46">YOUR ACCOUNT NUMBER</p>'
+        + '<p style="font-size:22px;font-weight:bold;color:#064e3b;letter-spacing:3px;margin:6px 0">'
+        + accNum + '</p>'
+        + '<p style="font-size:12px;color:#065f46">Please save this number carefully</p>'
+    );
+    document.getElementById("resultBox").appendChild(div);
+    scrollDown();
+}
+
+function makeBox(label, value) {
+    return (
+        '<div style="background:white;padding:12px;border-radius:8px;border:1px solid #ddd">'
+        + '<div style="font-size:11px;color:#888;font-weight:bold">' + label + '</div>'
+        + '<div style="font-size:17px;font-weight:bold;color:#1e3a5f;margin-top:4px">' + value + '</div>'
+        + '</div>'
+    );
+}
+
+function addBot(text) {
+    var div = document.createElement("div");
+    div.className = "msg bot-msg";
+    div.textContent = text;
+    document.getElementById("chatBox").appendChild(div);
+    scrollDown();
+}
+
+function addUser(text) {
+    var div = document.createElement("div");
+    div.className = "msg user-msg";
+    div.textContent = text;
+    document.getElementById("chatBox").appendChild(div);
+    scrollDown();
+}
+
+function showTyping() {
+    document.getElementById("typingRow").classList.add("show");
+    scrollDown();
+}
+
+function hideTyping() {
+    document.getElementById("typingRow").classList.remove("show");
+}
+
+function setProgress(step) {
+    var pct = Math.round((step / totalSteps) * 100);
+    document.getElementById("progFill").style.width = pct + "%";
+    document.getElementById("progLbl").textContent =
+        "Step " + step + " of " + totalSteps + " - " + pct + "% done";
+}
+
+function scrollDown() {
+    var b = document.getElementById("chatBox");
+    b.scrollTop = b.scrollHeight;
+}
+
+</script>
+</body>
+</html>

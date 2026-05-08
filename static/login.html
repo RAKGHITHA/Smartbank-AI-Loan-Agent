@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartBank - Login</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #1e3a5f, #2d6a9f);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-box {
+    background: white;
+    border-radius: 16px;
+    padding: 36px 32px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+}
+
+.bank-logo {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.bank-logo h1 {
+    font-size: 26px;
+    color: #1e3a5f;
+    font-weight: bold;
+}
+
+.bank-logo p {
+    font-size: 13px;
+    color: #888;
+    margin-top: 4px;
+}
+
+.tabs {
+    display: flex;
+    margin-bottom: 24px;
+    border-bottom: 2px solid #eee;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+    color: #aaa;
+    cursor: pointer;
+    border: none;
+    background: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+}
+
+.tab-btn.active {
+    color: #1e3a5f;
+    border-bottom-color: #1e3a5f;
+}
+
+.form-section { display: none; }
+.form-section.show { display: block; }
+
+.field {
+    margin-bottom: 16px;
+}
+
+.field label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+}
+
+.field input {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1.5px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+}
+
+.field input:focus {
+    border-color: #1e3a5f;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 13px;
+    background: #1e3a5f;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 6px;
+}
+
+.submit-btn:hover { background: #2a5080; }
+
+.msg-box {
+    padding: 10px 13px;
+    border-radius: 7px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    display: none;
+}
+
+.msg-box.error {
+    background: #fff5f5;
+    border: 1px solid #fca5a5;
+    color: #dc2626;
+    display: block;
+}
+
+.msg-box.success {
+    background: #f0fff4;
+    border: 1px solid #86efac;
+    color: #16a34a;
+    display: block;
+}
+
+.back-link {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 13px;
+    color: #888;
+}
+
+.back-link a {
+    color: #1e3a5f;
+    text-decoration: none;
+    font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<div class="login-box">
+
+    <div class="bank-logo">
+        <h1>SmartBank</h1>
+        <p>AI Powered Loan Agent</p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" id="loginTab" onclick="showTab('login')">Login</button>
+        <button class="tab-btn" id="registerTab" onclick="showTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div class="form-section show" id="loginSection">
+        <div class="msg-box" id="loginMsg"></div>
+        <div class="field">
+            <label>Email Address</label>
+            <input type="email" id="loginEmail" placeholder="your@email.com">
+        </div>
+        <div class="field">
+            <label>Password</label>
+            <input type="password" id="loginPass" placeholder="Enter your password">
+        </div>
+        <button class="submit-btn" onclick="doLogin()">Login to SmartBank</button>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div class="form-section" id="registerSection">
+        <div class="msg-box" id="registerMsg"></div>
+        <div class="field">
+            <label>Email Address</label>
+            <input type="email" id="regEmail" placeholder="your@email.com">
+        </div>
+        <div class="field">
+            <label>Password</label>
+            <input type="password" id="regPass" placeholder="Minimum 6 characters">
+        </div>
+        <div class="field">
+            <label>Confirm Password</label>
+            <input type="password" id="regPass2" placeholder="Repeat your password">
+        </div>
+        <button class="submit-btn" onclick="doRegister()">Create Account</button>
+    </div>
+
+    <div class="back-link">
+        <a href="/forgot" style="color:#1e3a5f;text-decoration:none;font-size:13px">Forgot Password?</a>
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        <a href="/">Back to Website</a>
+    </div>
+
+</div>
+
+<script>
+
+function showTab(tab) {
+    document.getElementById("loginSection").classList.remove("show");
+    document.getElementById("registerSection").classList.remove("show");
+    document.getElementById("loginTab").classList.remove("active");
+    document.getElementById("registerTab").classList.remove("active");
+
+    if (tab === "login") {
+        document.getElementById("loginSection").classList.add("show");
+        document.getElementById("loginTab").classList.add("active");
+    } else {
+        document.getElementById("registerSection").classList.add("show");
+        document.getElementById("registerTab").classList.add("active");
+    }
+}
+
+async function doLogin() {
+    var email = document.getElementById("loginEmail").value.trim();
+    var pass = document.getElementById("loginPass").value.trim();
+    var msg = document.getElementById("loginMsg");
+
+    if (!email || !pass) {
+        msg.textContent = "Please enter email and password";
+        msg.className = "msg-box error";
+        return;
+    }
+
+    var res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, password: pass })
+    });
+
+    var data = await res.json();
+
+    if (data.ok) {
+        msg.textContent = "Login successful! Redirecting...";
+        msg.className = "msg-box success";
+        setTimeout(function() {
+            window.location.href = "/dashboard";
+        }, 1000);
+    } else {
+        msg.textContent = data.msg;
+        msg.className = "msg-box error";
+    }
+}
+
+async function doRegister() {
+    var email = document.getElementById("regEmail").value.trim();
+    var pass = document.getElementById("regPass").value.trim();
+    var pass2 = document.getElementById("regPass2").value.trim();
+    var msg = document.getElementById("registerMsg");
+
+    if (!email || !pass || !pass2) {
+        msg.textContent = "Please fill all fields";
+        msg.className = "msg-box error";
+        return;
+    }
+
+    if (pass !== pass2) {
+        msg.textContent = "Passwords do not match";
+        msg.className = "msg-box error";
+        return;
+    }
+
+    if (pass.length < 6) {
+        msg.textContent = "Password must be at least 6 characters";
+        msg.className = "msg-box error";
+        return;
+    }
+
+    var res = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, password: pass })
+    });
+
+    var data = await res.json();
+
+    if (data.ok) {
+        msg.textContent = data.msg;
+        msg.className = "msg-box success";
+        setTimeout(function() { showTab("login"); }, 2000);
+    } else {
+        msg.textContent = data.msg;
+        msg.className = "msg-box error";
+    }
+}
+
+// press enter to login
+document.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+        var loginSection = document.getElementById("loginSection");
+        if (loginSection.classList.contains("show")) {
+            doLogin();
+        } else {
+            doRegister();
+        }
+    }
+});
+
+</script>
+</body>
+</html>

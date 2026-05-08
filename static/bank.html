@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartBank - Your Trusted Bank</title>
+<style>
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: Arial, sans-serif; background: #f0f2f5; }
+
+.bank-header {
+    background: #1e3a5f;
+    color: white;
+    padding: 15px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.bank-logo { font-size: 22px; font-weight: bold; }
+.bank-nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+    font-size: 14px;
+}
+
+.hero {
+    background: linear-gradient(135deg, #1e3a5f, #2d6a9f);
+    color: white;
+    padding: 60px 30px;
+    text-align: center;
+}
+.hero h1 { font-size: 34px; margin-bottom: 12px; }
+.hero p { font-size: 15px; opacity: 0.85; margin-bottom: 24px; }
+.hero-btn {
+    background: white;
+    color: #1e3a5f;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.hero-btn:hover { background: #eef3ff; }
+
+.services {
+    max-width: 900px;
+    margin: 35px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+}
+.service-card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    border: 1px solid #ddd;
+}
+.service-icon { font-size: 32px; }
+.service-card h3 { font-size: 15px; color: #1e3a5f; margin-top: 10px; }
+.service-card p { font-size: 13px; color: #777; margin-top: 5px; }
+
+/* chat button fixed at bottom right */
+.chat-btn {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    background: #1e3a5f;
+    color: white;
+    border: none;
+    padding: 13px 20px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.chat-btn:hover { background: #2a5080; }
+
+.green-dot {
+    width: 10px;
+    height: 10px;
+    background: #4ade80;
+    border-radius: 50%;
+    animation: blink 1.5s infinite;
+}
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+/* chatbot popup */
+.chat-popup {
+    position: fixed;
+    bottom: 80px;
+    right: 25px;
+    width: 360px;
+    height: 520px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 999;
+}
+.chat-popup.open { display: flex; }
+
+.chat-head {
+    background: #1e3a5f;
+    color: white;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.chat-avatar {
+    width: 36px;
+    height: 36px;
+    background: #4ade80;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: bold;
+    color: #1e3a5f;
+}
+.chat-head-text h4 { font-size: 14px; }
+.chat-head-text p { font-size: 11px; opacity: 0.7; }
+.close-btn {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.chat-msgs {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #f8f9fa;
+}
+
+.msg {
+    max-width: 82%;
+    padding: 10px 13px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-line;
+}
+.bot-msg {
+    background: white;
+    color: #222;
+    align-self: flex-start;
+    border: 1px solid #e5e7eb;
+    border-bottom-left-radius: 3px;
+}
+.user-msg {
+    background: #1e3a5f;
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 3px;
+}
+.approved-msg {
+    background: #e6ffee;
+    border: 1px solid #86efac;
+    color: #166534;
+    align-self: flex-start;
+    max-width: 92%;
+}
+.rejected-msg {
+    background: #fff5f5;
+    border: 1px solid #fca5a5;
+    color: #991b1b;
+    align-self: flex-start;
+    max-width: 92%;
+}
+
+.typing-dots {
+    display: none;
+    gap: 4px;
+    align-items: center;
+    padding: 10px 13px;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    border-bottom-left-radius: 3px;
+    align-self: flex-start;
+}
+.typing-dots.show { display: flex; }
+.typing-dots span {
+    width: 7px;
+    height: 7px;
+    background: #aaa;
+    border-radius: 50%;
+    animation: bounce 1s infinite;
+}
+.typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+.chat-prog {
+    padding: 8px 14px;
+    background: white;
+    border-top: 1px solid #eee;
+}
+.prog-lbl { font-size: 11px; color: #888; margin-bottom: 4px; }
+.prog-track {
+    background: #e5e7eb;
+    border-radius: 4px;
+    height: 5px;
+    overflow: hidden;
+}
+.prog-fill {
+    background: #1e3a5f;
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.4s;
+    width: 0%;
+}
+
+.chat-input-row {
+    padding: 10px;
+    background: white;
+    border-top: 1px solid #eee;
+    display: flex;
+    gap: 8px;
+}
+.chat-input-box {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1.5px solid #ddd;
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+}
+.chat-input-box:focus { border-color: #1e3a5f; }
+.send-btn {
+    background: #1e3a5f;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.send-btn:hover { background: #2a5080; }
+
+@media (max-width: 400px) {
+    .chat-popup { width: calc(100vw - 20px); right: 10px; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- BANK WEBSITE HEADER -->
+<div class="bank-header">
+    <div class="bank-logo">SmartBank</div>
+    <div class="bank-nav">
+        <a href="#">Home</a>
+        <a href="#">Accounts</a>
+        <a href="#">Loans</a>
+        <a href="/login" style="background:white;color:#1e3a5f;padding:7px 16px;border-radius:6px;font-weight:bold;">Login</a>
+    </div>
+</div>
+
+<!-- HERO SECTION -->
+<div class="hero">
+    <h1>Your Dreams, Our Support</h1>
+    <p>Get instant loan approval powered by AI. Fast, fair, and transparent.</p>
+    <button class="hero-btn" onclick="openChat()">Apply for Loan Now</button>
+</div>
+
+<!-- SERVICES -->
+<div class="services">
+    <div class="service-card">
+        <div class="service-icon">🏠</div>
+        <h3>Home Loan</h3>
+        <p>From 8.5% per year. Up to 30 years.</p>
+    </div>
+    <div class="service-card">
+        <div class="service-icon">💳</div>
+        <h3>Personal Loan</h3>
+        <p>From 12% per year. Up to 10 lakhs.</p>
+    </div>
+    <div class="service-card">
+        <div class="service-icon">🚗</div>
+        <h3>Car Loan</h3>
+        <p>From 9% per year. Up to 7 years.</p>
+    </div>
+    <div class="service-card">
+        <div class="service-icon">🎓</div>
+        <h3>Education Loan</h3>
+        <p>From 10% per year. Up to 20 lakhs.</p>
+    </div>
+</div>
+
+<!-- CHAT BUTTON -->
+<button class="chat-btn" onclick="openChat()">
+    <div class="green-dot"></div>
+    Chat with Loan Agent
+</button>
+
+<!-- CHATBOT POPUP -->
+<div class="chat-popup" id="chatPopup">
+
+    <div class="chat-head">
+        <div class="chat-avatar">AI</div>
+        <div class="chat-head-text">
+            <h4>SmartBank Loan Agent</h4>
+            <p>AI Powered - Online 24/7</p>
+        </div>
+        <button class="close-btn" onclick="closeChat()">x</button>
+    </div>
+
+    <div class="chat-msgs" id="chatMsgs"></div>
+
+    <div class="typing-dots" id="typingDots">
+        <span></span><span></span><span></span>
+    </div>
+
+    <div class="chat-prog">
+        <div class="prog-lbl" id="progLbl">Starting...</div>
+        <div class="prog-track">
+            <div class="prog-fill" id="progFill"></div>
+        </div>
+    </div>
+
+    <div class="chat-input-row">
+        <input
+            type="text"
+            class="chat-input-box"
+            id="chatInput"
+            placeholder="Type your answer..."
+            onkeydown="if(event.key==='Enter') sendMsg()"
+        >
+        <button class="send-btn" onclick="sendMsg()">Send</button>
+    </div>
+
+</div>
+
+<script>
+
+var sessionId = null;
+var totalSteps = 12;
+var done = false;
+
+function openChat() {
+    document.getElementById("chatPopup").classList.add("open");
+    if (!sessionId) startChat();
+}
+
+function closeChat() {
+    document.getElementById("chatPopup").classList.remove("open");
+}
+
+async function startChat() {
+    showTyping();
+    var res = await fetch("/api/chat/start", { method: "POST" });
+    var data = await res.json();
+    sessionId = data.session_id;
+    totalSteps = data.total_steps;
+    hideTyping();
+    addBot(data.message);
+    setProgress(0);
+}
+
+async function sendMsg() {
+    var input = document.getElementById("chatInput");
+    var text = input.value.trim();
+    if (!text || done) return;
+
+    addUser(text);
+    input.value = "";
+    showTyping();
+
+    var res = await fetch("/api/chat/message", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: sessionId, message: text })
+    });
+
+    var data = await res.json();
+    hideTyping();
+
+    if (data.error) {
+        addBot(data.message);
+        return;
+    }
+
+    addBot(data.message);
+
+    if (data.processing && data.next_message) {
+        showTyping();
+        setTimeout(function() {
+            hideTyping();
+            addBot(data.next_message);
+            if (data.completed) finishChat(data);
+        }, 2000);
+        return;
+    }
+
+    if (data.completed) {
+        if (data.account_created) {
+            showAccountBox(data.account_number);
+        }
+        finishChat(data);
+        return;
+    }
+
+    if (data.step !== undefined) {
+        setProgress(data.step);
+    }
+}
+
+function finishChat(data) {
+    done = true;
+    document.getElementById("chatInput").placeholder = "Application completed";
+    document.getElementById("progLbl").textContent = "Application Processed";
+    document.getElementById("progFill").style.width = "100%";
+
+    if (data.decision && data.decision.decision === "APPROVED") {
+        showApprovedBox(data.decision);
+    } else if (data.decision && data.decision.decision === "REJECTED") {
+        showRejectedBox(data.decision);
+    }
+}
+
+function showApprovedBox(d) {
+    var div = document.createElement("div");
+    div.className = "msg approved-msg";
+    div.style.whiteSpace = "pre-line";
+    div.textContent = (
+        "LOAN APPROVED!\n\n"
+        + "Amount : Rs." + d.approved_amount + "\n"
+        + "Rate   : " + d.interest_rate + "% per year\n"
+        + "EMI    : Rs." + d.monthly_emi + "\n"
+        + "Period : " + d.tenure_years + " years"
+    );
+    document.getElementById("chatMsgs").appendChild(div);
+    scrollDown();
+}
+
+function showRejectedBox(d) {
+    var div = document.createElement("div");
+    div.className = "msg rejected-msg";
+    div.style.whiteSpace = "pre-line";
+    div.textContent = (
+        "LOAN NOT APPROVED\n\n"
+        + "Suggestion:\n" + d.suggestion
+    );
+    document.getElementById("chatMsgs").appendChild(div);
+    scrollDown();
+}
+
+function showAccountBox(accNum) {
+    var div = document.createElement("div");
+    div.className = "msg approved-msg";
+    div.style.whiteSpace = "pre-line";
+    div.textContent = (
+        "ACCOUNT CREATED!\n\n"
+        + "Account Number:\n" + accNum + "\n\n"
+        + "Save this number carefully."
+    );
+    document.getElementById("chatMsgs").appendChild(div);
+    scrollDown();
+}
+
+function addBot(text) {
+    var div = document.createElement("div");
+    div.className = "msg bot-msg";
+    div.textContent = text;
+    document.getElementById("chatMsgs").appendChild(div);
+    scrollDown();
+}
+
+function addUser(text) {
+    var div = document.createElement("div");
+    div.className = "msg user-msg";
+    div.textContent = text;
+    document.getElementById("chatMsgs").appendChild(div);
+    scrollDown();
+}
+
+function showTyping() {
+    document.getElementById("typingDots").classList.add("show");
+    scrollDown();
+}
+
+function hideTyping() {
+    document.getElementById("typingDots").classList.remove("show");
+}
+
+function setProgress(step) {
+    var pct = Math.round((step / totalSteps) * 100);
+    document.getElementById("progFill").style.width = pct + "%";
+    document.getElementById("progLbl").textContent =
+        "Step " + step + " of " + totalSteps + " - " + pct + "% done";
+}
+
+function scrollDown() {
+    var m = document.getElementById("chatMsgs");
+    m.scrollTop = m.scrollHeight;
+}
+
+</script>
+</body>
+</html>
